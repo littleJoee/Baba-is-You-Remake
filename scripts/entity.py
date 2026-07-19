@@ -12,7 +12,7 @@ class PhysicsEntity:
         self.flip_y = False
         self.timer = 0
         self.action = ''
-        self.set_action('side')
+        #self.set_action('side')
 
 
     def rect(self):
@@ -35,6 +35,7 @@ class PhysicsEntity:
 class Player(PhysicsEntity):
     def __init__(self, game, pos, type, size=16):
         super().__init__(game, pos, 'baba', size)
+        self.set_action('side')
     
     def update(self, is_moving, movement=(0, 0)):
         super().update(is_moving, movement)
@@ -67,6 +68,7 @@ class Player(PhysicsEntity):
 class Flag(PhysicsEntity):
     def __init__(self, game, pos, type, size=16, speed=1):
         super().__init__(game, pos, 'flag', size, speed)
+        self.set_action('idle')
 
     def update(self, is_moving, movement=(0, 0)):
         super().update(is_moving, movement)

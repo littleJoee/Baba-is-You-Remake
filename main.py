@@ -1,7 +1,7 @@
 import pygame, sys
 from pygame.locals import *
 
-from scripts.entity import Player, PhysicsEntity
+from scripts.entity import Player, Flag
 from scripts.util import load_image
 
 class Game:
@@ -26,15 +26,19 @@ class Game:
             'baba/up': load_image('baba/up.png'),
             'baba/side': load_image('baba/side.png'),
             'baba/down': load_image('baba/down.png'),
-            'flag': pygame.image.load('images/flag.png'),
+            'flag/idle': load_image('flag/idle.png'),
         }
 
-        self.player = Player(self, [50, 50], [16, 16])
+        self.player = Player(self, [80, 80], [16, 16])
+        self.flag = Flag(self, [16, 16], [16, 16])
 
     def run(self):
         self.timer = 0
         while True:
             self.display.fill((0, 0, 0))
+
+            self.flag.update(self.is_moving, [0, 0])
+            self.flag.render(self.display)
 
             self.player.update(self.is_moving, (self.movement[1] - self.movement[0], self.movement[3] - self.movement[2]))
             self.player.render(self.display)
