@@ -8,11 +8,19 @@ class PhysicsEntity:
         self.size = size
         self.speed = speed
         self.is_target = False
+        self.flip_x = False
+        self.flip_y = False
         self.timer = 0
+        self.action = 0
+        self.image = self.game.assets[self.e_type]#[self.action]
 
 
     def rect(self):
         return pygame.rect(self.pos[0], self.pos[1], self.size, self.size)
+    
+    def set_action(self, action):
+        # for handling states
+        self.image = self.game.assets[self.e_type][action]
     
     def update(self, is_moving, movement=(0,0)):
         # print(self.pos, is_moving, movement)
@@ -20,7 +28,7 @@ class PhysicsEntity:
 
     
     def render(self, surf):
-        surf.blit(self.game.assets[self.e_type], self.pos)
+        surf.blit(pygame.transform.flip(self.image, self.flip_x, False), self.pos)
 
 class Player(PhysicsEntity):
     def __init__(self, game, pos, type, size=16):
@@ -30,11 +38,30 @@ class Player(PhysicsEntity):
         super().update(is_moving, movement)
 
         self.timer = max(0, self.timer - 1)
-        print(self.timer, is_moving)
+        print(self.timer)
 
+        # movement
         if self.timer == 0 and is_moving:
             if movement[0]:
                 self.pos[0] += movement[0] * 16
             elif movement[1]:
                 self.pos[1] += movement[1] * 16
-            self.timer += 10
+            self.timer += 5
+
+        # sprite flip_x logic
+        if movement[0] < 0 and self.timer != 0:
+            self.flip_x = True
+        elif movement[0] > 0 and self.timer != 0:
+            self.flip_x = False
+            
+        # up and down sprite
+        if movement[1] < 0 and self.timer != 0:
+            pass
+
+class Flag(PhysicsEntity):
+    def __init__(self, game, pos, type, size=16, speed=1):
+        super().__init__(game, pos, 'flag', size, speed)
+
+    def update(self, is_moving, movement=(0, 0)):
+        super().update(is_moving, movement)
+        

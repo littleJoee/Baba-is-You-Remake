@@ -28,25 +28,6 @@ class Game:
 
         self.player = Player(self, [50, 50], [16, 16])
 
-    def get_input(self):            
-        keys = pygame.key.get_pressed()
-        if keys[K_UP]:
-            self.movement[2] = True
-            self.is_moving = True
-        elif keys[K_DOWN]:
-            self.movement[3] = True
-            self.is_moving = True
-        elif keys[K_LEFT]:
-            self.movement[0] = True
-            self.is_moving = True
-        elif keys[K_RIGHT]:
-            self.movement[1] = True
-            self.is_moving = True
-        else:
-            self.is_moving = False
-            self.movement = [False, False, False, False]
-
-
     def run(self):
         self.timer = 0
         while True:
@@ -60,8 +41,30 @@ class Game:
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
-
-            self.get_input()
+                if event.type == KEYDOWN:
+                    if event.key == K_UP:
+                        self.movement[2] = True
+                        self.is_moving = True
+                    if event.key == K_DOWN:
+                        self.movement[3] = True
+                        self.is_moving = True
+                    if event.key == K_LEFT:
+                        self.movement[0] = True
+                        self.is_moving = True
+                    if event.key == K_RIGHT:
+                        self.movement[1] = True
+                        self.is_moving = True
+                if event.type == KEYUP:
+                    if event.key == K_UP:
+                        self.movement[2] = False
+                    if event.key == K_DOWN:
+                        self.movement[3] = False
+                    if event.key == K_LEFT:
+                        self.movement[0] = False
+                    if event.key == K_RIGHT:
+                        self.movement[1] = False
+            if self.movement == False:
+                self.is_moving = False
 
             self.screen.blit(pygame.transform.scale(self.display, self.screen.get_size()), (0,0))
             pygame.display.update()
