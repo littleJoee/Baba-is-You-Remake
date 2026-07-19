@@ -2,6 +2,7 @@ import pygame, sys
 from pygame.locals import *
 
 from scripts.entity import Player, PhysicsEntity
+from scripts.util import load_image
 
 class Game:
     def __init__(self):
@@ -22,7 +23,9 @@ class Game:
         self.timer = 0
 
         self.assets = {
-            'player': pygame.image.load('images/baba.png'),
+            'baba/up': load_image('baba/up.png'),
+            'baba/side': load_image('baba/side.png'),
+            'baba/down': load_image('baba/down.png'),
             'flag': pygame.image.load('images/flag.png'),
         }
 

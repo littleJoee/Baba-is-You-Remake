@@ -11,8 +11,8 @@ class PhysicsEntity:
         self.flip_x = False
         self.flip_y = False
         self.timer = 0
-        self.action = 0
-        self.image = self.game.assets[self.e_type]#[self.action]
+        self.action = ''
+        self.set_action('side')
 
 
     def rect(self):
@@ -20,7 +20,9 @@ class PhysicsEntity:
     
     def set_action(self, action):
         # for handling states
-        self.image = self.game.assets[self.e_type][action]
+        if action != self.action:
+            self.action = action
+            self.image = self.game.assets[self.e_type + '/' + self.action]
     
     def update(self, is_moving, movement=(0,0)):
         # print(self.pos, is_moving, movement)
@@ -32,7 +34,7 @@ class PhysicsEntity:
 
 class Player(PhysicsEntity):
     def __init__(self, game, pos, type, size=16):
-        super().__init__(game, pos, 'player', size)
+        super().__init__(game, pos, 'baba', size)
     
     def update(self, is_moving, movement=(0, 0)):
         super().update(is_moving, movement)
@@ -50,13 +52,17 @@ class Player(PhysicsEntity):
 
         # sprite flip_x logic
         if movement[0] < 0 and self.timer != 0:
+            self.set_action('side')
             self.flip_x = True
         elif movement[0] > 0 and self.timer != 0:
+            self.set_action('side')
             self.flip_x = False
             
         # up and down sprite
         if movement[1] < 0 and self.timer != 0:
-            pass
+            self.set_action('up')
+        elif movement[1] > 0 and self.timer != 0:
+            self.set_action('down')
 
 class Flag(PhysicsEntity):
     def __init__(self, game, pos, type, size=16, speed=1):
