@@ -16,7 +16,7 @@ class PhysicsEntity:
 
 
     def rect(self):
-        return pygame.rect(self.pos[0], self.pos[1], self.size, self.size)
+        return pygame.Rect(self.pos[0], self.pos[1], self.size, self.size)
     
     def set_action(self, action):
         # for handling states
@@ -41,7 +41,7 @@ class Player(PhysicsEntity):
         super().update(is_moving, movement)
 
         self.timer = max(0, self.timer - 1)
-        print(self.timer)
+        # print(self.timer)
 
         # movement
         if self.timer == 0 and is_moving:
@@ -70,6 +70,9 @@ class Flag(PhysicsEntity):
         super().__init__(game, pos, 'flag', size, speed)
         self.set_action('idle')
 
-    def update(self, is_moving, movement=(0, 0)):
+    def update(self, is_moving, player_rect, movement=(0, 0)):
         super().update(is_moving, movement)
+        rect = self.rect()
+        if rect.colliderect(player_rect):
+            print('win')
         

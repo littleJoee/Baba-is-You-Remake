@@ -2,7 +2,7 @@ class Objectmap:
     def __init__(self, game):
         '''tilemap but for entities'''
         self.game = game
-        self.tilemap = {}
-        
+        self.obj_map = {}
+
     def render(self, surf):
         surf.blit()

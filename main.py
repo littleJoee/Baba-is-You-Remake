@@ -37,7 +37,7 @@ class Game:
         while True:
             self.display.fill((0, 0, 0))
 
-            self.flag.update(self.is_moving, [0, 0])
+            self.flag.update(self.is_moving, self.player.rect(), [0, 0])
             self.flag.render(self.display)
 
             self.player.update(self.is_moving, (self.movement[1] - self.movement[0], self.movement[3] - self.movement[2]))
