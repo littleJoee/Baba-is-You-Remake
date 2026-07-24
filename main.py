@@ -1,8 +1,10 @@
 import pygame, sys
 from pygame.locals import *
 
-from scripts.entity import Player, Flag
+from scripts.entity import Player, Flag, Wall, Universal_list
 from scripts.util import load_image
+
+# TODO: baba should be bound to the screen
 
 class Game:
     def __init__(self):
@@ -27,10 +29,14 @@ class Game:
             'baba/side': load_image('baba/side.png'),
             'baba/down': load_image('baba/down.png'),
             'flag/idle': load_image('flag/idle.png'),
+            'wall/idle': load_image('wall/wall.png'),
+            'box/idle': load_image('box/box.png'),
         }
 
+        self.list = Universal_list(self)
         self.player = Player(self, [80, 80], [16, 16])
         self.flag = Flag(self, [16, 16], [16, 16])
+        self.wall  = Wall(self, [96, 96], 'wall')
 
     def run(self):
         self.timer = 0
@@ -40,8 +46,13 @@ class Game:
             self.flag.update(self.is_moving, self.player.rect(), [0, 0])
             self.flag.render(self.display)
 
+            self.wall.update()
+            self.wall.render(self.display)
+
             self.player.update(self.is_moving, (self.movement[1] - self.movement[0], self.movement[3] - self.movement[2]))
             self.player.render(self.display)
+
+            self.list.clear()
 
             # event handler
             for event in pygame.event.get():
