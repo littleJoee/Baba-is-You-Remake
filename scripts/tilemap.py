@@ -5,4 +5,5 @@ class Objectmap:
         self.obj_map = {}
 
     def render(self, surf):
-        surf.blit()
+        for obj in self.obj_map:
+            surf.blit(self.game.asset[obj['obj'] + '/idle'], obj['pos'])

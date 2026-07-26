@@ -1,6 +1,6 @@
 import pygame
 
-NEIGHOUR_OFFSETS = [(-1, 0), (0, -1), (1, 0), (0, 0), (0, 1)]
+NEIGHOUR_OFFSETS = [(-1, 0), (0, -1), (1, 0), (0, 1)]
 TILE_SIZE = 16
 
 class Universal_list:
@@ -17,7 +17,7 @@ class Universal_list:
 
 
     def clear(self):
-        print(self.list)
+        # print(self.list)
         self.list = {}
 
     def rects_around(self, pos):
@@ -68,7 +68,6 @@ class PhysicsEntity:
             self.image = self.game.assets[self.e_type + '/' + self.action]
     
     def update(self, is_moving, movement=(0,0)):
-        # print(self.pos, is_moving, movement)
         self.game.list.update(self.e_type, self.pos)
         self.collisions = {'up': False, 'down': False, 'right': False, 'left': False}
 
@@ -114,13 +113,14 @@ class Player(PhysicsEntity):
         elif movement[1] > 0 and self.timer != 0:
             self.set_action('down')
 
+
 class Wall(PhysicsEntity):
-    def __init__(self, game, pos, type):
-        super().__init__(game, pos, 'wall')
+    def __init__(self, game, pos, type, size=16, speed=1):
+        super().__init__(game, pos, 'wall', size, speed)
         self.set_action('idle')
 
-    def update(self):
-        pass
+    def update(self, is_moving, movement=(0, 0)):
+        super().update(is_moving, movement)
 
 class Flag(PhysicsEntity):
     def __init__(self, game, pos, type, size=16, speed=1):
