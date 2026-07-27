@@ -39,24 +39,54 @@ class Universal_list:
 
 
 class PhysicsEntity:
-    def __init__(self, game, pos, type, size=16, speed=1):
+    def __init__(self, game, pos, type, img='idle', size=16, speed=1):
         self.game = game
         self.pos = list((int(pos[0] / size * size), int(pos[1] / size * size)))
-        print(self.pos)
         self.e_type = type
         self.size = size
         self.speed = speed
         self.is_target = False
         self.flip_x = False
-        self.flip_y = False
         self.timer = 0
+
+        self.obj_type = ''
         self.action = ''
-        #self.set_action('side')
+        self.set_action(img)
 
-        self.game.list.add(self.e_type, self.pos)
-        self.collisions = {'up': False, 'down': False, 'right': False, 'left': False}
+    def try_move(self, dx, dy, dict_map):
+        if self.has_property('stop'):
+            return False
 
+        # horizontal check
+        self.pos[0] += dx * TILE_SIZE
+        if f'{self.pos[0]};{self.pos[1]}' not in dict_map:
+            return True # nothing in part
+        
+        for entity in self.game.entities:
+            if self.rect().colliderect(entity.rect()) and entity.has_property('push') and entity != self:
+                is_moved = entity.try_move(dx, dy, dict_map)
 
+                if not is_moved:
+                    self.pos[0] += -dx
+                    return False
+                return True
+
+        # vertical check
+        self.pos[1] += dy * TILE_SIZE
+        if f'{self.pos[0]};{self.pos[1]}' not in dict_map:
+            return True # nothing in part
+        
+        for entity in self.game.entities:
+            if self.rect().colliderect(entity.rect()) and entity != self:
+                if entity.has_property('push'):
+                    is_moved = entity.try_move(dx, dy, dict_map)
+
+                if not is_moved:
+                    self.pos[1] += -dy
+                    return False
+                self.update_anim(dx, dy)
+                return True
+                
 
     def rect(self):
         return pygame.Rect(self.pos[0], self.pos[1], self.size, self.size)
@@ -67,72 +97,34 @@ class PhysicsEntity:
             self.action = action
             self.image = self.game.assets[self.e_type + '/' + self.action]
     
-    def update(self, is_moving, movement=(0,0)):
-        self.game.list.update(self.e_type, self.pos)
-        self.collisions = {'up': False, 'down': False, 'right': False, 'left': False}
+    def update_anim(self, dx, dy):
+        print('updating')
+        if self.e_type == 'baba':
+            # sprite flip_x logic
+            if dx < 0 and self.timer != 0:
+                self.set_action('side')
+                self.flip_x = True
+            elif dy > 0 and self.timer != 0:
+                self.set_action('side')
+                self.flip_x = False
+                
+            # up and down sprite
+            if dy < 0 and self.timer != 0:
+                self.set_action('up')
+            elif dy > 0 and self.timer != 0:
+                self.set_action('down')   
+        else: self.set_action('idle')
 
-        for obj in self.game.list.rects_around(self.pos):
-            if obj['pos'] == NEIGHOUR_OFFSETS[0]:
-                self.collisions['left'] = True           
+    def has_property(self, prop):
+        if prop not in self.game.rules:
+            return False
+        if self.e_type in self.game.rules[prop]:
+            return True
+        return False
+
     
     def render(self, surf):
         surf.blit(pygame.transform.flip(self.image, self.flip_x, False), self.pos)
-
-class Player(PhysicsEntity):
-    def __init__(self, game, pos, type, size=16):
-        super().__init__(game, pos, 'baba', size)
-        self.set_action('side')
-    
-    def update(self, is_moving, movement=(0, 0)):
-        super().update(is_moving, movement)
-
-        self.timer = max(0, self.timer - 1)
-        # print(self.timer)
-
-        # movement
-        if self.timer == 0 and is_moving:
-            if movement[0] == -1 and not self.collisions['left']:
-                self.pos[0] += movement[0] * 16
-            elif movement[0] == 1 and not self.collisions['right']:
-                self.pos[0] += movement[0] * 16
-            elif movement[1]:
-                self.pos[1] += movement[1] * 16
-            self.timer += 5
-
-        # sprite flip_x logic
-        if movement[0] < 0 and self.timer != 0:
-            self.set_action('side')
-            self.flip_x = True
-        elif movement[0] > 0 and self.timer != 0:
-            self.set_action('side')
-            self.flip_x = False
-            
-        # up and down sprite
-        if movement[1] < 0 and self.timer != 0:
-            self.set_action('up')
-        elif movement[1] > 0 and self.timer != 0:
-            self.set_action('down')
-
-
-class Wall(PhysicsEntity):
-    def __init__(self, game, pos, type, size=16, speed=1):
-        super().__init__(game, pos, 'wall', size, speed)
-        self.set_action('idle')
-
-    def update(self, is_moving, movement=(0, 0)):
-        super().update(is_moving, movement)
-
-class Flag(PhysicsEntity):
-    def __init__(self, game, pos, type, size=16, speed=1):
-        super().__init__(game, pos, 'flag', size, speed)
-        self.set_action('idle')
-
-    def update(self, is_moving, player_rect, movement=(0, 0)):
-        super().update(is_moving, movement)
-
-        rect = self.rect()
-        if rect.colliderect(player_rect):
-            print('win')
         
 class RuleBlocks:
     def __init__(self):

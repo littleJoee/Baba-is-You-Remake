@@ -1,10 +1,18 @@
 import pygame, sys
 from pygame.locals import *
 
-from scripts.entity import Player, Flag, Wall, Universal_list
+from scripts.entity import Player, Flag, Wall, Universal_list, PhysicsEntity
 from scripts.util import load_image
 
 # TODO: baba should be bound to the screen
+
+
+class BabaEngine:
+    def __init__(self):
+        self.entities = []
+        self.rules = {}
+
+
 
 class Game:
     def __init__(self):
@@ -20,7 +28,6 @@ class Game:
         self.movement = [False, False, False, False]
         self.reset = [False, False, False, False]
         self.direction = pygame.math.Vector2()
-        self.player_pos = [0, 0]
         self.is_moving = False
         self.timer = 0
 
@@ -33,28 +40,26 @@ class Game:
             'box/idle': load_image('box/box.png'),
         }
 
-        self.list = Universal_list(self)
-        self.player = Player(self, [80, 80], [16, 16])
-        self.flag = Flag(self, [16, 16], [16, 16])
-        self.wall  = Wall(self, [96, 96], 'wall')
+        self.rules = {
+            'push': 'wall',
+            'win': 'flag'
+        }
+
+        self.entities = []
+        self.entities.append(PhysicsEntity(self, [16, 16], 'flag'))
+        self.entities.append(PhysicsEntity(self, [96, 96], 'wall'))
+        self.entities.append(PhysicsEntity(self, [32, 96], 'wall'))
+        self.entities.append(PhysicsEntity(self, [80, 80], 'baba', 'side'))
+
+        print(self.entities)
+
 
     def run(self):
         self.timer = 0
         while True:
             self.display.fill((0, 0, 0))
-
-
-            self.flag.update(self.is_moving, self.player.rect(), [0, 0])
-            self.flag.render(self.display)
-
-            self.wall.update(self.is_moving)
-            self.wall.render(self.display)
-
-            self.player.update(self.is_moving, (self.movement[1] - self.movement[0], self.movement[3] - self.movement[2]))
-            self.player.render(self.display)
-            # print(self.list.rects_around(self.player.pos))
-
-            self.list.clear()
+            dx, dy = 0, 0
+            self.timer = max(0, self.timer - 1)
 
             # event handler
             for event in pygame.event.get():
@@ -85,6 +90,26 @@ class Game:
                         self.movement[1] = False
             if self.movement == False:
                 self.is_moving = False
+
+
+            dx = self.movement[1] - self.movement[0]
+            dy = self.movement[3] - self.movement[2]
+
+            # helper for easy lookup of coordinates
+            dict_map = {}
+            for entity in self.entities:
+                dict_map[str(entity.pos[0]) + ';' + str(entity.pos[1])] = entity.e_type
+
+            # updating objects in list
+            if( dy != 0 or dx != 0) and self.timer == 0:
+                self.timer = 5
+                for entity in self.entities:
+                    if entity.e_type == 'baba':
+                        entity.try_move(dx, dy, dict_map)
+
+            for entity in self.entities:
+                entity.render(self.display)
+                            
 
             self.screen.blit(pygame.transform.scale(self.display, self.screen.get_size()), (0,0))
             pygame.display.update()
