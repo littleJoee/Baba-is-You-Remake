@@ -1,7 +1,7 @@
 import pygame, sys
 from pygame.locals import *
 
-from scripts.entity import Player, Flag, Wall, Universal_list, PhysicsEntity
+from scripts.entity import PhysicsEntity
 from scripts.util import load_image
 
 # TODO: baba should be bound to the screen
