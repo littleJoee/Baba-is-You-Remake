@@ -65,65 +65,44 @@ class PhysicsEntity:
         move_px_x = dx * TILE_SIZE
         move_px_y = dy * TILE_SIZE
 
-        # Horizontal movement
-        if move_px_x != 0:
-            self.pos[0] += move_px_x
-            key = f'{self.pos[0]};{self.pos[1]}'
+        if move_px_x == 0 and move_px_y == 0:
+            return True
 
-            if key not in dict_map:
-                return True  # nothing blocking here
+        axis = 0 if move_px_x != 0 else 1
+        move_px = move_px_x if axis == 0 else move_px_y
+        original_positions = [(entity, entity.pos.copy()) for entity in self.game.entities]
 
-            # There's something in the destination tile (tilemap or entity). Check entities.
-            for entity in self.game.entities:
-                if entity is self:
-                    continue
-                if self.rect().colliderect(entity.rect()):
-                    if entity.has_property('push'):
-                        is_moved = entity.try_move(dx, dy, dict_map)
-                        if not is_moved:
-                            # undo horizontal move using TILE_SIZE-scaled value
-                            self.pos[0] -= move_px_x
-                            return False
-                        return True
-                    else:
-                        # blocked by non-pushable entity
-                        self.pos[0] -= move_px_x
-                        return False
+        self.pos[axis] += move_px
+        key = f'{self.pos[0]};{self.pos[1]}'
+        if key not in dict_map:
+            return True
 
-            # If the map indicates a blockage but no entity handled it, undo and fail
-            self.pos[0] -= move_px_x
+        colliding_entities = [
+            entity for entity in self.game.entities
+            if entity is not self and self.rect().colliderect(entity.rect())
+        ]
+
+        # STOP must be checked before PUSH. This also handles overlapping objects
+        # where a pushable object shares a tile with a STOP object.
+        if any(entity.has_property('stop') for entity in colliding_entities):
+            for entity, position in original_positions:
+                entity.pos = position
             return False
 
-        # Vertical movement
-        if move_px_y != 0:
-            self.pos[1] += move_px_y
-            key = f'{self.pos[0]};{self.pos[1]}'
-
-            if key not in dict_map:
-                return True
-
-            for entity in self.game.entities:
-                if entity is self:
-                    continue
-                if self.rect().colliderect(entity.rect()):
-                    if entity.has_property('push'):
-                        is_moved = entity.try_move(dx, dy, dict_map)
-                        if not is_moved:
-                            # undo vertical move
-                            self.pos[1] -= move_px_y
-                            return False
-                        self.update_anim(dx, dy)
-                        return True
-                    else:
-                        # blocked by non-pushable entity
-                        self.pos[1] -= move_px_y
-                        return False
-
-            # If the map indicates a blockage but no entity handled it, undo and fail
-            self.pos[1] -= move_px_y
+        if any(
+            not entity.has_property('push') and not entity.has_property('win')
+            for entity in colliding_entities
+        ):
+            for entity, position in original_positions:
+                entity.pos = position
             return False
 
-        # No movement requested (dx==0 and dy==0)
+        for entity in colliding_entities:
+            if entity.has_property('push') and not entity.try_move(dx, dy, dict_map):
+                for moved_entity, position in original_positions:
+                    moved_entity.pos = position
+                return False
+
         return True
 
     def rect(self):
