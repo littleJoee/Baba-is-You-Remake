@@ -54,39 +54,77 @@ class PhysicsEntity:
         self.set_action(img)
 
     def try_move(self, dx, dy, dict_map):
+        """Attempt to move this entity by (dx, dy) in tile units.
+
+        Returns True when the move completes (possibly after pushing other entities),
+        or False if blocked.
+        """
         if self.has_property('stop'):
             return False
 
-        # horizontal check
-        self.pos[0] += dx * TILE_SIZE
-        if f'{self.pos[0]};{self.pos[1]}' not in dict_map:
-            return True # nothing in part
-        
-        for entity in self.game.entities:
-            if self.rect().colliderect(entity.rect()) and entity.has_property('push') and entity != self:
-                is_moved = entity.try_move(dx, dy, dict_map)
+        move_px_x = dx * TILE_SIZE
+        move_px_y = dy * TILE_SIZE
 
-                if not is_moved:
-                    self.pos[0] += -dx
-                    return False
+        # Horizontal movement
+        if move_px_x != 0:
+            self.pos[0] += move_px_x
+            key = f'{self.pos[0]};{self.pos[1]}'
+
+            if key not in dict_map:
+                return True  # nothing blocking here
+
+            # There's something in the destination tile (tilemap or entity). Check entities.
+            for entity in self.game.entities:
+                if entity is self:
+                    continue
+                if self.rect().colliderect(entity.rect()):
+                    if entity.has_property('push'):
+                        is_moved = entity.try_move(dx, dy, dict_map)
+                        if not is_moved:
+                            # undo horizontal move using TILE_SIZE-scaled value
+                            self.pos[0] -= move_px_x
+                            return False
+                        return True
+                    else:
+                        # blocked by non-pushable entity
+                        self.pos[0] -= move_px_x
+                        return False
+
+            # If the map indicates a blockage but no entity handled it, undo and fail
+            self.pos[0] -= move_px_x
+            return False
+
+        # Vertical movement
+        if move_px_y != 0:
+            self.pos[1] += move_px_y
+            key = f'{self.pos[0]};{self.pos[1]}'
+
+            if key not in dict_map:
                 return True
 
-        # vertical check
-        self.pos[1] += dy * TILE_SIZE
-        if f'{self.pos[0]};{self.pos[1]}' not in dict_map:
-            return True # nothing in part
-        
-        for entity in self.game.entities:
-            if self.rect().colliderect(entity.rect()) and entity != self:
-                if entity.has_property('push'):
-                    is_moved = entity.try_move(dx, dy, dict_map)
+            for entity in self.game.entities:
+                if entity is self:
+                    continue
+                if self.rect().colliderect(entity.rect()):
+                    if entity.has_property('push'):
+                        is_moved = entity.try_move(dx, dy, dict_map)
+                        if not is_moved:
+                            # undo vertical move
+                            self.pos[1] -= move_px_y
+                            return False
+                        self.update_anim(dx, dy)
+                        return True
+                    else:
+                        # blocked by non-pushable entity
+                        self.pos[1] -= move_px_y
+                        return False
 
-                if not is_moved:
-                    self.pos[1] += -dy
-                    return False
-                self.update_anim(dx, dy)
-                return True
-                
+            # If the map indicates a blockage but no entity handled it, undo and fail
+            self.pos[1] -= move_px_y
+            return False
+
+        # No movement requested (dx==0 and dy==0)
+        return True
 
     def rect(self):
         return pygame.Rect(self.pos[0], self.pos[1], self.size, self.size)
@@ -140,4 +178,3 @@ class RuleBlocks:
     def render(self):
         # draws all rule blocks into the main world
         pass
-
