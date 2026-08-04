@@ -30,6 +30,7 @@ class Game:
         self.direction = pygame.math.Vector2()
         self.is_moving = False
         self.timer = 0
+        self.win = False
 
         self.assets = {
             'baba/up': load_image('baba/up.png'),
@@ -41,29 +42,43 @@ class Game:
         }
 
         self.rules = {
-            'push': 'wall',
+            'you': 'baba',
+            'push': 'box',
+            'stop': 'wall',
             'win': 'flag'
         }
 
         self.entities = []
         self.entities.append(PhysicsEntity(self, [16, 16], 'flag'))
-        self.entities.append(PhysicsEntity(self, [96, 96], 'wall'))
-        self.entities.append(PhysicsEntity(self, [32, 96], 'wall'))
+        self.entities.append(PhysicsEntity(self, [96, 96], 'box'))
+        self.entities.append(PhysicsEntity(self, [32, 96], 'box'))
+        self.entities.append(PhysicsEntity(self, [64, 96], 'wall'))
         self.entities.append(PhysicsEntity(self, [80, 80], 'baba', 'side'))
 
         print(self.entities)
 
+    def check_win(self):
+        for entity in self.entities:
+            if entity.has_property('you'):
+                for other in self.entities:
+                    if other.has_property('win'):
+                        if entity.pos == other.pos:
+                            return True
+        return False
 
     def run(self):
-        self.timer = 0
         while True:
             self.display.fill((0, 0, 0))
             dx, dy = 0, 0
             self.timer = max(0, self.timer - 1)
 
+            if self.check_win():
+                pygame.quit()
+                sys.exit()
+
             # event handler
             for event in pygame.event.get():
-                if event.type == pygame.QUIT:
+                if event.type == pygame.QUIT or (event.type == KEYDOWN and event.key == K_ESCAPE):
                     pygame.quit()
                     sys.exit()
                 if event.type == KEYDOWN:
@@ -102,7 +117,7 @@ class Game:
 
             # updating objects in list
             if( dy != 0 or dx != 0) and self.timer == 0:
-                self.timer = 5
+                self.timer = 10
                 for entity in self.entities:
                     if entity.e_type == 'baba':
                         entity.try_move(dx, dy, dict_map)

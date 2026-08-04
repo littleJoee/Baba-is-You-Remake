@@ -103,6 +103,9 @@ class PhysicsEntity:
                     moved_entity.pos = position
                 return False
 
+        if any(entity.has_property('win') for entity in colliding_entities):
+            return False
+
         return True
 
     def rect(self):
