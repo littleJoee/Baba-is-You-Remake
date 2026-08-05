@@ -1,4 +1,4 @@
-import pygame, sys
+import pygame, json, sys
 from pygame.locals import *
 
 from scripts.entity import PhysicsEntity
@@ -36,6 +36,7 @@ class Game:
             'baba/up': load_image('baba/up.png'),
             'baba/side': load_image('baba/side.png'),
             'baba/down': load_image('baba/down.png'),
+            'baba/idle': load_image('baba/side.png'), # level editor needs symmetry with naming baba and objects 
             'flag/idle': load_image('flag/idle.png'),
             'wall/idle': load_image('wall/wall.png'),
             'box/idle': load_image('box/box.png'),
@@ -49,6 +50,22 @@ class Game:
         }
 
         self.entities = []
+        self.level = 0
+
+        map_data = self.open_map(self.level)
+        self.load_level(map_data)
+
+    def load_level(self, map_data):
+        self.entities = []
+        for tile_pos in map_data:
+            self.entities.append(PhysicsEntity(self, map_data[tile_pos]['pos'], map_data[tile_pos]['type']))
+
+    def open_map(self, filename : str):
+        with open('maps/' + str(filename) + '.json', 'r') as file:
+            loaded_data = json.load(file)
+        return loaded_data
+
+    def default_map(self):
         self.entities.append(PhysicsEntity(self, [16, 16], 'flag'))
         self.entities.append(PhysicsEntity(self, [96, 96], 'box'))
         self.entities.append(PhysicsEntity(self, [32, 96], 'box'))
@@ -73,12 +90,16 @@ class Game:
             self.timer = max(0, self.timer - 1)
 
             if self.check_win():
-                pygame.quit()
-                sys.exit()
+                if self.level == 3:
+                    pygame.quit()
+                    sys.exit()
+                self.level = min(self.level + 1, 3)
+                print(self.level)
+                self.load_level(self.open_map(self.level))
 
             # event handler
             for event in pygame.event.get():
-                if event.type == pygame.QUIT or (event.type == KEYDOWN and event.key == K_ESCAPE):
+                if event.type == pygame.QUIT or (event.type == KEYDOWN and event.key == K_ESCAPE) :
                     pygame.quit()
                     sys.exit()
                 if event.type == KEYDOWN:

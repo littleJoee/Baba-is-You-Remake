@@ -3,6 +3,11 @@ import os
 
 BASE_IMG_PATH = 'images/entities/'
 
+def draw_text(text):
+    font = pygame.font.Font(None, 36)
+    text_surf = font.render(text, True, (255, 255, 255))
+    return text_surf
+
 def load_image(path):
     img = pygame.image.load(BASE_IMG_PATH + path).convert()
     img.set_colorkey((0,0,0))
