@@ -1,0 +1,3 @@
+I had a little help from copilot. Please don't hate me
+
+Dependencies are Pygame...
